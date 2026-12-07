@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101014">
+  <title>Retour vers ShortStudio</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <main class="callback-page">
+    <a class="wordmark" href="../index.html" aria-label="ShortStudio, accueil">ShortStudio<span aria-hidden="true">.</span></a>
+    <section class="callback-card" aria-live="polite">
+      <p class="eyebrow">Connexion</p>
+      <h1 id="callback-title">Cette page sert uniquement à la connexion depuis ShortStudio</h1>
+      <p id="callback-advice" hidden>Si rien ne se passe, vérifiez que ShortStudio est ouvert, puis recommencez la connexion.</p>
+      <a class="button" id="continue-link" href="http://127.0.0.1:47823/callback/" hidden>Continuer vers ShortStudio</a>
+      <noscript><p>JavaScript doit être activé pour transmettre la réponse de connexion à ShortStudio.</p></noscript>
+    </section>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+
+      var params = new URLSearchParams(window.location.search);
+      var state = params.get("state");
+      var hasCode = params.has("code");
+      var hasError = params.has("error");
+      var validState = typeof state === "string" && /^[0-9a-f]{64}$/.test(state);
+
+      if (!validState || hasCode === hasError) {
+        return;
+      }
+
+      var destination = new URL("http://127.0.0.1:47823/callback/");
+      ["code", "scopes", "state", "error", "error_description"].forEach(function (key) {
+        if (params.has(key)) {
+          destination.searchParams.set(key, params.get(key));
+        }
+      });
+
+      var title = document.getElementById("callback-title");
+      var advice = document.getElementById("callback-advice");
+      var continueLink = document.getElementById("continue-link");
+
+      title.textContent = "Retour vers ShortStudio…";
+      advice.hidden = false;
+      continueLink.href = destination.href;
+      continueLink.hidden = false;
+
+      window.history.replaceState(null, "", window.location.pathname);
+      window.location.replace(destination.href);
+    }());
+  </script>
+</body>
+</html>
